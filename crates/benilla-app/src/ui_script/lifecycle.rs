@@ -1364,17 +1364,57 @@ pub(crate) fn shutdown_on_exit(
 /// missing zone database leaves the clock exactly where it used to be rather than off by a
 /// garbage amount.
 fn local_utc_offset_secs() -> i32 {
-    // SAFETY: `localtime_r` writes a caller-owned `tm` and takes a pointer to a live `time_t`;
-    // both live for the call, and the `_r` form keeps no global state.
-    unsafe {
-        let now: libc::time_t = libc::time(std::ptr::null_mut());
-        let mut tm: libc::tm = std::mem::zeroed();
-        if libc::localtime_r(&now, &mut tm).is_null() {
-            return 0;
+    #[cfg(unix)]
+    {
+        // SAFETY: `localtime_r` writes a caller-owned `tm` and takes a pointer to a live `time_t`;
+        // both live for the call, and the `_r` form keeps no global state.
+        unsafe {
+            let now: libc::time_t = libc::time(std::ptr::null_mut());
+            let mut tm: libc::tm = std::mem::zeroed();
+            if libc::localtime_r(&now, &mut tm).is_null() {
+                return 0;
+            }
+            // `tm_gmtoff` is seconds EAST of UTC, which is the sign `date()` wants to add.
+            i32::try_from(tm.tm_gmtoff).unwrap_or(0)
         }
-        // `tm_gmtoff` is seconds EAST of UTC, which is the sign `date()` wants to add.
-        i32::try_from(tm.tm_gmtoff).unwrap_or(0)
     }
+    #[cfg(windows)]
+    {
+        // Windows `tm` has no `tm_gmtoff`, and `localtime_s` takes (out, in) the opposite order
+        // from `localtime_r`; the east-of-UTC offset is local epoch seconds minus the UTC epoch
+        // seconds, the same derivation the b-side civil layer uses.
+        unsafe {
+            let now: libc::time_t = libc::time(std::ptr::null_mut());
+            let mut tm: libc::tm = std::mem::zeroed();
+            if libc::localtime_s(&mut tm, &now) != 0 {
+                return 0;
+            }
+            i32::try_from(tm_epoch_seconds(&tm) - now).unwrap_or(0)
+        }
+    }
+}
+
+/// Epoch second a Windows `tm` names, read as UTC (Hinnant civil-to-days).
+#[cfg(windows)]
+fn tm_epoch_seconds(tm: &libc::tm) -> i64 {
+    let year = i64::from(tm.tm_year) + 1900;
+    let month = i64::from(tm.tm_mon) + 1;
+    let day = i64::from(tm.tm_mday);
+    civil_days(year, month as u32, day as u32) * 86_400
+        + i64::from(tm.tm_hour) * 3600
+        + i64::from(tm.tm_min) * 60
+        + i64::from(tm.tm_sec)
+}
+
+#[cfg(windows)]
+fn civil_days(y: i64, m: u32, d: u32) -> i64 {
+    let y = if m <= 2 { y - 1 } else { y };
+    let era = y.div_euclid(400);
+    let yoe = y.rem_euclid(400);
+    let mp = if m > 2 { m - 3 } else { m + 9 } as i64;
+    let doy = (153 * mp + 2) / 5 + d as i64 - 1;
+    let doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
+    era * 146_097 + doe - 719_468
 }
 
 #[cfg(test)]

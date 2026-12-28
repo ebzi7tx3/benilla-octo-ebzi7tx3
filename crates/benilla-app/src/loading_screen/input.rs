@@ -173,10 +173,16 @@ fn swallow_input_under_the_cover(
             let stashed = pointer.stashed.take();
             let left = std::mem::take(&mut pointer.left);
             let can_land = surface.single().is_ok_and(|(handle, cursor)| {
+                #[cfg(all(unix, not(any(target_os = "macos", target_os = "android"))))]
                 let wayland = matches!(
                     handle.map(RawHandleWrapper::get_display_handle),
                     Some(raw_window_handle::RawDisplayHandle::Wayland(_))
                 );
+                #[cfg(not(all(unix, not(any(target_os = "macos", target_os = "android")))))]
+                let wayland = {
+                    let _ = handle;
+                    false
+                };
                 a_warp_can_land(wayland, cursor.grab_mode)
             });
             if let Ok(mut window) = window.single_mut() {
