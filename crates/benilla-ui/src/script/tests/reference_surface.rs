@@ -1792,6 +1792,46 @@ fn allowed_beyond_1_12() -> HashSet<&'static str> {
         // Whether a string is a unit token in any grammar the client reads
         // (`compat/classic_api/unit.rs`).
         "IsUnitToken",
+        // ── the modern-era layer Grid2 (Classic Era shape) walks at load (`modern_unit.rs`) ──
+        // The era client's shape for the unit/roster getters, the honest-nil heal-prediction
+        // family (1.12's wire carries no heals-in-flight or absorb pool), the unit-watch
+        // registry, and the small namespaces Grid2 indexes unguarded at file scope. Every one is
+        // read by file-scope captures or unguarded calls in `Grid2`'s era build, so a nil stops
+        // the load; the risk the gate guards against — an addon feature-detecting an
+        // unexplained superset — is accepted deliberately here: these are the era client's own
+        // names, and this layer exists so era-shaped addons take the era branch.
+        "UnitNameUnmodified",
+        "UnitIsGroupLeader",
+        "UnitHealthPercent",
+        "UnitPowerPercent",
+        "UnitStagger",
+        "UnitIsTapDenied",
+        "UnitHasVehicleUI",
+        "UnitPhaseReason",
+        "UnitInOtherParty",
+        "GetNumGroupMembers",
+        "GetNumSubgroupMembers",
+        "GetPartyAssignment",
+        "GetReadyCheckStatus",
+        "UnitGetIncomingHeals",
+        "UnitGetTotalAbsorbs",
+        "UnitGetTotalHealAbsorbs",
+        "UnitGetDetailedHealPrediction",
+        "CreateUnitHealPredictionCalculator",
+        "UnitGetTotalModifiedMaxHealthPercent",
+        "RegisterUnitWatch",
+        "UnregisterUnitWatch",
+        "UnitWatchRegistered",
+        "GetCurrentRegion",
+        "GetCurrentRegionName",
+        "CurveConstants",
+        "C_SpecializationInfo",
+        "C_Secrets",
+        "C_GameRules",
+        "C_PartyInfo",
+        "C_PvP",
+        "C_IncomingSummon",
+        "C_CurveUtil",
     ]
     .into_iter()
     .collect()

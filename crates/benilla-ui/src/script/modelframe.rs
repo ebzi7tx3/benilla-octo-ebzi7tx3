@@ -359,6 +359,17 @@ pub(super) fn install(lua: &Lua) -> mlua::Result<()> {
         "GetModelScale",
         lua.create_function(|lua, this: Table| with_model(lua, &this, |m| m.scale))?,
     )?;
+    // `SetPortraitZoom(v)` (`0x8f31d0` on the retail model): how far the portrait camera leans
+    // into the unit — head-and-shoulders at 1, full body at 0. This client's model panes have no
+    // portrait camera state to lean (the camera is the pane's own `SetCamera` slot), so the value
+    // is accepted and carried: Grid2's portrait indicator calls it 0/1 at layout, and a no-op
+    // keeps its indicator showing the pane's framing rather than raising and killing the rest of
+    // the update. Same accepted-and-carried rule `compat/classic_api/frame.rs` states for the
+    // other modern camera verbs.
+    m.set(
+        "SetPortraitZoom",
+        lua.create_function(|lua, (this, _v): (Table, Value)| with_model(lua, &this, |_| ()))?,
+    )?;
     // `SetCamera(n)` (`0x76e0e0` → `0x76cec0`) picks a camera by raw table index, not through
     // `cameraLookup`; past the table it installs the NULL (orthographic) camera, and until the
     // facts arrive the pane draws nothing.

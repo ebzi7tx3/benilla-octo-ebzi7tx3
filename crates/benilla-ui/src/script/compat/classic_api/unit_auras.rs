@@ -519,6 +519,27 @@ pub(super) fn install(lua: &Lua) -> mlua::Result<Table> {
         )?;
     }
 
+    // AddPrivateAuraAnchor(anchorTemplate) → a handle; RemovePrivateAuraAnchor(handle) → true.
+    // A private aura is a buff whose details the server withholds and the client draws as a
+    // caption anchored off a frame — 1.12's protocol carries every aura in the clear and has no
+    // private-aura concept, so there is nothing to anchor and nothing to hide. The anchor is
+    // accepted and a fresh handle returned, so an addon can store and release it as the modern
+    // contract asks; nothing is drawn (Grid2's private-aura indicators stay empty, which is the
+    // truthful answer for units whose auras are all public here).
+    let anchor_seq = std::cell::Cell::new(0u64);
+    t.set(
+        "AddPrivateAuraAnchor",
+        lua.create_function(move |_, _args: mlua::Variadic<Value>| {
+            let next = anchor_seq.get() + 1;
+            anchor_seq.set(next);
+            Ok(next)
+        })?,
+    )?;
+    t.set(
+        "RemovePrivateAuraAnchor",
+        lua.create_function(|_, _args: mlua::Variadic<Value>| Ok(true))?,
+    )?;
+
     Ok(t)
 }
 

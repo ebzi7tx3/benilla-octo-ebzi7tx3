@@ -77,6 +77,7 @@ mod merchant_frame;
 mod message_frame;
 mod mirror;
 mod misc;
+mod modern_unit;
 mod modified_click;
 mod uimap;
 // `pub(in …compat)` for its `plate_frame`, which SuperWoW's `UnitNameplate` shares.
@@ -260,6 +261,9 @@ pub(in crate::script) fn install(lua: &Lua) -> mlua::Result<()> {
     callback_registry::install(lua)?;
     color_mixin::install(lua)?;
     misc::install(lua)?;
+    // After `misc` and the `Enum` table: it reads `Enum` to add `Enum.GameRule`, and forwards to
+    // stock unit getters that must already be registered.
+    modern_unit::install(lua)?;
     faction::install_globals(lua)?;
     merchant_frame::install_mail_globals(lua)?;
     hooks::install(lua)?;

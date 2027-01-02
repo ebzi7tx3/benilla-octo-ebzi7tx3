@@ -197,19 +197,21 @@ impl super::UiScript {
 mod tests {
     use crate::script::UiScript;
 
-    /// Three strings and no fourth, as the in-game registrar pushes (`0x4884a0`); this VM is the
-    /// in-game one, not the glue (`0x46cd70`, five).
+    /// Three strings from the stock binding (`0x4884a0`), and the compat layer's interface
+    /// number as the fourth: the modern shape era-shaped addons branch on
+    /// (`compat/classic_api/modern_unit.rs`). The stock binding itself stays three-valued —
+    /// the fourth is the compat layer's addition, not the reference's.
     #[test]
     fn get_build_info_answers_as_the_1_12_1_client() {
         let s = UiScript::new().unwrap();
         assert_eq!(
             s.eval::<Vec<String>>("return { GetBuildInfo() }").unwrap(),
-            vec!["1.12.1", "5875", "Sep 19 2006"]
+            vec!["1.12.1", "5875", "Sep 19 2006", "11200"]
         );
         assert_eq!(
             s.arity("GetBuildInfo()").unwrap(),
-            3,
-            "three values, never a fourth"
+            4,
+            "three stock strings plus the compat layer's interface number"
         );
     }
 

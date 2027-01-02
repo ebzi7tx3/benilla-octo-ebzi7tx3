@@ -292,6 +292,14 @@ const UI_CURSOR_TYPE: &[(&str, i64)] = &[
     ("PerksProgramVendorItem", 20),
 ];
 
+/// `Enum.CustomAuraButtonDispelTypeTextureStyle`: how a private-aura button draws its dispel-type
+/// overlay. Only key *existence* is consumed here (`Grid2`'s `IndicatorShape.lua:15` reads
+/// `.Icon` as an opaque style token into its own option table, and this client never draws a
+/// private aura to style), so the three modern keys are present with the modern ordering —
+/// the numbers are inert at every call site this layer serves.
+const CUSTOM_AURA_BUTTON_DISPEL_TYPE_TEXTURE_STYLE: &[(&str, i64)] =
+    &[("None", 0), ("Bar", 1), ("Icon", 2)];
+
 /// `Enum.ConsoleCategory`: the `category` field of a `ConsoleGetAllCommands` row.
 pub(super) const CONSOLE_CATEGORY_DEFAULT: i64 = 5;
 const CONSOLE_CATEGORY: &[(&str, i64)] = &[
@@ -474,6 +482,10 @@ pub(super) fn install(lua: &Lua) -> mlua::Result<Table> {
     t.set("AutoCompletePriority", group(lua, AUTO_COMPLETE_PRIORITY)?)?;
     t.set("InventoryType", group(lua, INVENTORY_TYPE)?)?;
     t.set("UICursorType", group(lua, UI_CURSOR_TYPE)?)?;
+    t.set(
+        "CustomAuraButtonDispelTypeTextureStyle",
+        group(lua, CUSTOM_AURA_BUTTON_DISPEL_TYPE_TEXTURE_STYLE)?,
+    )?;
     t.set("ConsoleCategory", group(lua, CONSOLE_CATEGORY)?)?;
     t.set("ConsoleCommandType", group(lua, CONSOLE_COMMAND_TYPE)?)?;
     t.set("Base64Variant", group(lua, BASE64_VARIANT)?)?;

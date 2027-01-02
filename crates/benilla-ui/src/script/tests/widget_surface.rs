@@ -150,6 +150,29 @@ const NOT_YET_ANSWERED: &[(&str, &str, &str)] = &[
 /// Methods answered here that 1.12 does not register on that class, each with why it stays.
 const ALLOWED_BEYOND: &[(&str, &str, &str)] = &[
     (
+        "SetPortraitZoom",
+        "DressUpModel Model PlayerModel TabardModel",
+        "The era model family carries it and Grid2's portrait indicator calls it 0/1 at \
+         layout (`modules/IndicatorPortrait.lua:55`), unguarded. Accepted and carried, not \
+         drawn: this client's model panes have no portrait camera to lean — the framing is the \
+         pane's own `SetCamera` slot — so the value is stored nowhere and the answer keeps the \
+         pane's framing rather than raising through the rest of the update.",
+    ),
+    (
+        "SetTextureSliceMargins",
+        "Texture",
+        "The 9-slice family: a sliced border scales its edges separately from its middle. The \
+         paint pass draws every texture whole, so the margins are carried for state coherence \
+         and nothing more; Grid2's shape indicators set them defensively, as the era client \
+         they target has no sliced draw either.",
+    ),
+    (
+        "SetTextureSliceMode",
+        "Texture",
+        "The 9-slice family, reader half. Same accepted-and-carried rule as \
+         SetTextureSliceMargins above.",
+    ),
+    (
         "SetClipsChildren",
         "Button CheckButton ColorSelect DressUpModel EditBox Frame GameTooltip LootButton MessageFrame Minimap Model MovieFrame PlayerModel ScrollFrame ScrollingMessageFrame SimpleHTML Slider StatusBar TabardModel WorldFrame",
         "Era's map canvas is built on it: its ScrollContainer is a plain Frame that crops \

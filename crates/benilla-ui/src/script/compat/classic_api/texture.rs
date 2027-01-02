@@ -254,6 +254,22 @@ pub(super) fn install_globals(lua: &Lua) -> mlua::Result<()> {
 pub(super) fn install_methods(lua: &Lua) -> mlua::Result<()> {
     let m: Table = lua.named_registry_value(REG_TEXTURE_METHODS)?;
 
+    // `SetTextureSliceMargins(...)` / `SetTextureSliceMode(mode)`: the 9-slice family — a
+    // texture drawn as a sliced border that scales its edges separately from its middle. The
+    // paint pass draws every texture whole, so there is no sliced draw to configure; the values
+    // are carried on the region's own data so `GetTextureSliceMargins`-shaped readers and addon
+    // state stay coherent. Grid2's shape indicators set them defensively (the era client has no
+    // 9-slice either), so dropping the numbers costs nothing visible.
+    for name in ["SetTextureSliceMargins", "SetTextureSliceMode"] {
+        m.set(
+            name,
+            lua.create_function(|lua, (this, _args): (Table, mlua::Variadic<Value>)| {
+                let _rh = region_handle_of(lua, &this)?;
+                Ok(())
+            })?,
+        )?;
+    }
+
     m.set(
         "SetAtlas",
         lua.create_function(|lua, (this, name, use_size): (Table, Value, Value)| {

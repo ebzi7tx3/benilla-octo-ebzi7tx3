@@ -447,3 +447,11 @@ end
 function C_StringUtil.CreateNumericRuleFormatter()
   return new_formatter()
 end
+
+-- TruncateWhenZero(value) -> value, or nil when it is zero (or absent): the modern helper behind
+-- "draw the number, hide the label entirely at zero" text. SetText(nil) is the clear answer our
+-- FontString already carries, so the modern contract holds as-is.
+function C_StringUtil.TruncateWhenZero(value)
+  if value == nil or value == 0 then return nil end
+  return value
+end
