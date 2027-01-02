@@ -120,6 +120,56 @@ pub(super) fn install(lua: &Lua) -> mlua::Result<()> {
         })?,
     )?;
 
+    // `CLASS_ICON_TCOORDS` is FrameXML data in the era client (the class-icon atlas coords
+    // inside the 256x256 `UI-CHARACTERCREATE-CLASSES` texture), which our stock 1.12 FrameXML
+    // does not carry. Addons read it to render class icons (Grid2's class portraits and
+    // options dropdowns); the nine era classes are the honest set — no data exists for classes
+    // the client has no data for.
+    let class_icons = lua.create_table()?;
+    for (class, (l, r, t, b)) in [
+        ("WARRIOR", (0.0, 0.25, 0.03125, 0.25)),
+        ("PALADIN", (0.0, 0.25, 0.28125, 0.5)),
+        ("HUNTER", (0.25, 0.5, 0.03125, 0.25)),
+        ("ROGUE", (0.25, 0.5, 0.28125, 0.5)),
+        ("PRIEST", (0.5, 0.75, 0.03125, 0.25)),
+        ("SHAMAN", (0.75, 1.0, 0.03125, 0.25)),
+        ("MAGE", (0.75, 1.0, 0.28125, 0.5)),
+        ("WARLOCK", (0.0, 0.25, 0.53125, 0.75)),
+        ("DRUID", (0.75, 1.0, 0.53125, 0.75)),
+    ] {
+        let coord = lua.create_table()?;
+        coord.set(1, l)?;
+        coord.set(2, r)?;
+        coord.set(3, t)?;
+        coord.set(4, b)?;
+        class_icons.set(class, coord)?;
+    }
+    g.set("CLASS_ICON_TCOORDS", class_icons)?;
+
+    // FrameXML texture-path constants the era GlueXML/FrameXML defines but our stock 1.12
+    // FrameXML does not. The paths are era-real files: the ready-check X is the standard
+    // RaidFrame art, and the plus glyph is the standard button art the era client ships.
+    g.set(
+        "READY_CHECK_NOT_READY_TEXTURE",
+        "Interface\\RaidFrame\\ReadyCheck-NotReady",
+    )?;
+    g.set(
+        "READY_CHECK_READY_TEXTURE",
+        "Interface\\RaidFrame\\ReadyCheck-Ready",
+    )?;
+    g.set(
+        "READY_CHECK_WAITING_TEXTURE",
+        "Interface\\RaidFrame\\ReadyCheck-Waiting",
+    )?;
+    g.set(
+        "CHARACTER_PLUS_TEXTURE",
+        "Interface\\Buttons\\UI-PlusButton-UP",
+    )?;
+    g.set(
+        "CHARACTER_MINUS_TEXTURE",
+        "Interface\\Buttons\\UI-MinusButton-UP",
+    )?;
+
     // ---- unit identity ----------------------------------------------------
 
     // `UnitNameUnmodified(unit)` → name, surname: `UnitName` without custom-name overlays. 1.12

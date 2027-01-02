@@ -1832,6 +1832,15 @@ fn allowed_beyond_1_12() -> HashSet<&'static str> {
         "C_PvP",
         "C_IncomingSummon",
         "C_CurveUtil",
+        // FrameXML data/constants the era client's own FrameXML/GlueXML defines and Grid2Options
+        // reads at file scope: the class-icon atlas coords and the ready-check/plus-minus
+        // texture-path constants (every path is an era-real file; `modern_unit.rs`).
+        "CLASS_ICON_TCOORDS",
+        "READY_CHECK_READY_TEXTURE",
+        "READY_CHECK_NOT_READY_TEXTURE",
+        "READY_CHECK_WAITING_TEXTURE",
+        "CHARACTER_PLUS_TEXTURE",
+        "CHARACTER_MINUS_TEXTURE",
     ]
     .into_iter()
     .collect()
